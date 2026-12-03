@@ -6,9 +6,43 @@
 - 2 points: Linear (1st order poly).
 - 4 points: Cubic (3rd order poly).
 
+In all of these, $\hat f$ means an interpolated value, while $f$ is a sampled value.
+
 ### Linear Interpolation (LERP)
 
-> TODO
+To LERP between two values $P_0$ and $P_1$ with a weight $t \in [0, 1]$:
+
+```math
+P(t) = P_0 + t(P_1 - P_0)
+\\
+0 \le t \le 1
+```
+
+<!-- ```math
+\hat f (a) = (1 - a) \cdot f(0) + a \cdot f(1)
+\newline
+0 \le a \le 1
+``` -->
+
+To find the interpolated value at $x$ between $x_1$ and $x_2$
+
+<!-- ```math
+\hat f(a) = f(x_1) - 
+      \big(f(x_1) - f(x_2)\big) 
+      \frac {a - x_1}{x_2 - x_1}
+``` -->
+
+```math
+\hat f(x) = f(x_1) + \big(f(x_2) - f(x_1)\big)\frac{x_1 - x}{x_1 - x_2} 
+\\
+x_1 \le x \le x_2
+```
+
+<!-- I also saw this one while looking online:
+
+```math
+y = y_1 + (x - x_1) \frac {y_2 - y_1}{x_2 - x_1}
+``` -->
 
 ### Quadratic Interpolation
 
@@ -16,31 +50,51 @@ Not often used. Linear interpolation is quicker than cubic, while cubic is more 
 
 ### Cubic Interpolation
 
-> TODO  
-> I didn't get any of ts
+Any four points *at distinct $x$-values* have a unique cubic polynomial that intersects them. Thus, if we have four points of data $(x_0, y_0)$, $(x_1, y_1)$, $(x_2, y_2)$, and $(x_3, y_3)$, we can find a cubic polynomial that intersects each of them and use that cubic to interpolate values between them. 
 
-The standard equation for a cubic polynomial is $f(x) = ax^3 + bx^2 + cx + d$. With four points $x_0, x_1, x_2, x_3$, we can find the cubic polynomial that intersects through each of those points. And to do that... we... uh... idk.
+The standard equation for a cubic polynomial is $f(x) = ax^3 + bx^2 + cx + d$, so we have to find values for $a, b, c, d$ such that $f(x_i) = y_i$. We can set up a system of equations to solve this:
+
+```math
+\begin{align*}
+y_0 &= a x^3_0 + b x^2_0 + c x_0 + d \\ 
+y_1 &= a x^3_1 + b x^2_1 + c x_1 + d \\ 
+y_2 &= a x^3_2 + b x^2_2 + c x_2 + d \\ 
+y_3 &= a x^3_3 + b x^2_3 + c x_3 + d \\ 
+\end{align*}
+```
+
+Each of those equations is *linear*. (True, there are exponents&mdash;but only *known* values have exponents. No unknowns have exponents.) So we can represent the system of equations w/ a matrix multiplication:
 
 ```math
 \begin{bmatrix}
-x_0^0 & x_0^1 & x_0^2 & x_0^3 \\
-x_1^0 & x_1^1 & x_1^2 & x_1^3 \\
-x_2^0 & x_2^1 & x_2^2 & x_2^3 \\
-x_3^0 & x_3^1 & x_3^2 & x_3^3 \\
+x_0^3 & x_0^2 & x_0 & 1 \\
+x_1^3 & x_1^2 & x_1 & 1 \\
+x_2^3 & x_2^2 & x_2 & 1 \\
+x_3^3 & x_3^2 & x_3 & 1 \\
 \end{bmatrix} \begin{bmatrix}
 a \\
 b \\
 c \\
 d
 \end{bmatrix} = \begin{bmatrix}
-f(x_0) \\
-f(x_1) \\
-f(x_2) \\
-f(x_3) \\
+y_0 \\
+y_1 \\
+y_2 \\
+y_3 \\
 \end{bmatrix}
 ```
 
-This would give you a cubic polynomial that crosses those four points...or something...idk. BUT, it would only work for inputs $x$ where $x_1 \le x \le x_2$.
+Solving this matrix equation will provide $a, b, c, d$ that defines the cubic. Let's represent that matrix equation above as $V \mathbf c = \mathbf y$. $V$ is invertible if all $x_i$ are distinct (according to Claude), so solving for $\mathbf c$ is really easy.
+
+```math
+\begin{align*}
+ V \mathbf c &= \mathbf y \\
+ \mathbf c &= V^{-1} \mathbf y
+\end{align*}
+```
+
+> [!NOTE]
+> The cubic intersecting $x_0 \le x_1 \le x_2 \le x_3$ can only interpolate values $x \in [x_0, x_3]$. (Using that cubic to predict values *outside* that range is called *extrapolation*.)
 
 ### Interpolation btwn $n$ points
 
